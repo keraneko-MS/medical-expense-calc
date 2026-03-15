@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="家族の医療費と年収情報から、高額療養費制度の自己負担限度額・返金見込み額・支給時期を自動計算するツールです。">
+  <title>家族向け 高額療養費サポートツール</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- ===== ヘッダー ===== -->
+    <header class="app-header">
+      <span class="app-header__icon">🏥</span>
+      <h1 class="app-header__title">高額療養費サポートツール</h1>
+      <p class="app-header__subtitle">家族の医療費から自己負担限度額・返金見込み額を自動計算</p>
+    </header>
+
+    <!-- ===== ステップインジケーター ===== -->
+    <nav class="step-indicator" id="stepIndicator">
+      <div class="step-indicator__item">
+        <div class="step-indicator__circle active" data-step="1" id="stepCircle1">1</div>
+      </div>
+      <div class="step-indicator__line" id="stepLine1"></div>
+      <div class="step-indicator__item">
+        <div class="step-indicator__circle" data-step="2" id="stepCircle2">2</div>
+      </div>
+      <div class="step-indicator__line" id="stepLine2"></div>
+      <div class="step-indicator__item">
+        <div class="step-indicator__circle" data-step="3" id="stepCircle3">3</div>
+      </div>
+      <div class="step-indicator__line" id="stepLine3"></div>
+      <div class="step-indicator__item">
+        <div class="step-indicator__circle" data-step="4" id="stepCircle4">4</div>
+      </div>
+    </nav>
+
+    <!-- ===== Step 1: 家族構成 ===== -->
+    <section class="step-panel active" id="step1">
+      <div class="card">
+        <h2 class="card__title">👨‍👩‍👧 家族構成</h2>
+        <p class="card__description">家族の人数分、名前（任意）・年齢・保険種別を入力してください。</p>
+
+        <div id="familyMembers">
+          <!-- 動的に追加される -->
+        </div>
+
+        <button type="button" class="btn btn--add" id="addMemberBtn">
+          ＋ 家族を追加
+        </button>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn--primary" id="toStep2">
+            次へ：世帯年収 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Step 2: 世帯年収 ===== -->
+    <section class="step-panel" id="step2">
+      <div class="card">
+        <h2 class="card__title">💰 世帯年収</h2>
+        <p class="card__description">世帯全体の年間収入を入力してください（所得区分の判定に使用します）。</p>
+
+        <div class="form-group">
+          <label class="form-group__label" for="annualIncome">世帯年収</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="number" class="form-group__input" id="annualIncome"
+                   placeholder="例：400" min="0" step="1" style="flex:1;">
+            <span style="color:var(--text-secondary);font-weight:500;white-space:nowrap;">万円</span>
+          </div>
+          <p class="form-group__hint">額面（税引き前）の年収を万円単位で入力してください。</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-group__label">住民税非課税世帯</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text-secondary);font-size:0.9rem;">
+            <input type="checkbox" id="taxExempt" style="width:18px;height:18px;accent-color:var(--accent-primary);">
+            住民税が非課税の世帯に該当する
+          </label>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn--secondary" id="backToStep1">← 戻る</button>
+          <button type="button" class="btn btn--primary" id="toStep3">次へ：医療費入力 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Step 3: 医療費入力 ===== -->
+    <section class="step-panel" id="step3">
+      <div class="card">
+        <h2 class="card__title">🩺 月別医療費入力</h2>
+        <p class="card__description">対象の月を選択し、各家族の自己負担額（窓口で支払った額）を入力してください。</p>
+
+        <div class="year-selector">
+          <span class="year-selector__label">対象年：</span>
+          <input type="number" class="year-selector__input" id="targetYear" value="2025" min="2020" max="2030">
+          <span class="year-selector__label">年</span>
+        </div>
+
+        <div class="month-selector" id="monthSelector">
+          <!-- 1〜12月の選択ボタン -->
+        </div>
+
+        <div id="monthExpenseArea">
+          <!-- 選択中の月の医療費入力欄 -->
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn--secondary" id="backToStep2">← 戻る</button>
+          <button type="button" class="btn btn--primary" id="toStep4">計算して結果を見る →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Step 4: 結果表示 ===== -->
+    <section class="step-panel" id="step4">
+      <div id="resultArea">
+        <!-- 結果が動的に挿入される -->
+      </div>
+
+      <div class="disclaimer">
+        <span class="disclaimer__icon">⚠️</span>
+        <strong>注意：</strong>本ツールの計算結果はあくまで<strong>目安</strong>です。
+        実際の支給額は、加入されている健康保険組合や自治体の判断により異なる場合があります。
+        正確な金額については、ご加入の保険者（協会けんぽ・各健康保険組合・市区町村の国保窓口）へお問い合わせください。
+        <br>
+        <span style="margin-top:4px;display:inline-block;">根拠：厚生労働省「高額療養費制度を利用される皆さまへ」、全国健康保険協会（協会けんぽ）公式サイト</span>
+      </div>
+
+      <div class="btn-group" style="margin-top:24px;">
+        <button type="button" class="btn btn--secondary" id="backToStep3">← 医療費を修正</button>
+        <button type="button" class="btn btn--primary" id="resetAll">🔄 はじめからやり直す</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
